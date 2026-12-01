@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ІС «Автосалон»</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="topbar-left">
+      <div class="brand-title">ІС «АВТОСАЛОН»</div>
+      <nav>
+        <ul class="top-nav">
+          <li><button class="top-nav-btn active" data-target="tab-vehicles">Каталог автомобілів</button></li>
+          <li><button class="top-nav-btn" data-target="tab-sales">Договори продажу</button></li>
+          <li><button class="top-nav-btn" data-target="tab-testdrives">Тест-драйви</button></li>
+          <li><button class="top-nav-btn" data-target="tab-clients">Клієнти</button></li>
+          <li><button class="top-nav-btn" data-target="tab-reports">Пошукові запити та звіти</button></li>
+        </ul>
+      </nav>
+    </div>
+    <div class="topbar-controls">
+      <button class="btn-sq btn-sq-sm active-state" id="toggle-left-panel">Зведення</button>
+      <button class="btn-sq btn-sq-sm" id="toggle-right-panel">Операції</button>
+    </div>
+  </div>
+</header>
+
+<div class="workspace">
+
+  <!-- Ліва висувна панель: Зведення показників -->
+  <aside class="side-panel" id="left-panel">
+    <div class="side-panel-header">
+      <h6 class="side-panel-title">Зведення автосалону</h6>
+      <button class="btn-sq btn-sq-sm" onclick="togglePanel('left')">Сховати</button>
+    </div>
+    <div class="side-panel-body">
+      <ul class="metric-list">
+        <li class="metric-row">
+          <span class="metric-name">Загальна виручка</span>
+          <span class="metric-val highlight" id="stat-revenue">$0</span>
+        </li>
+        <li class="metric-row">
+          <span class="metric-name">Усього автомобілів</span>
+          <span class="metric-val" id="stat-total">0</span>
+        </li>
+        <li class="metric-row">
+          <span class="metric-name">Доступно в залі</span>
+          <span class="metric-val" id="stat-available">0</span>
+        </li>
+        <li class="metric-row">
+          <span class="metric-name">Оформлено продажів</span>
+          <span class="metric-val" id="stat-sales">0</span>
+        </li>
+        <li class="metric-row">
+          <span class="metric-name">Зареєстровано клієнтів</span>
+          <span class="metric-val" id="stat-clients">0</span>
+        </li>
+        <li class="metric-row">
+          <span class="metric-name">Заплановано тест-драйвів</span>
+          <span class="metric-val" id="stat-testdrives">0</span>
+        </li>
+      </ul>
+
+      <div class="stock-bar-wrap">
+        <div class="stock-bar-label">
+          <span>Частка авто в наявності</span>
+          <span id="stat-ratio">0%</span>
+        </div>
+        <div class="stock-bar-track">
+          <div class="stock-bar-fill" id="stat-ratio-bar"></div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Основна робоча область -->
+  <main class="main-content">
+
+    <!-- 1. Каталог авто -->
+    <section class="section-view active" id="tab-vehicles">
+      <div class="row g-2 mb-4 align-items-center">
+        <div class="col-md-4">
+          <input type="text" id="search-vehicles" class="form-control" placeholder="Пошук за маркою, моделлю, VIN або кольором...">
+        </div>
+        <div class="col-md-3">
+          <select id="filter-brand" class="form-select">
+            <option value="">Усі марки</option>
+          </select>
+        </div>
+        <div class="col-md-3">
+          <select id="filter-status" class="form-select">
+            <option value="">Усі статуси</option>
+            <option value="В наявності">В наявності</option>
+            <option value="Заброньовано">Заброньовано</option>
+            <option value="Продано">Продано</option>
+          </select>
+        </div>
+        <div class="col-md-2">
+          <button class="btn-sq btn-sq-primary w-100" data-bs-toggle="modal" data-bs-target="#modalAddVehicle">Додати авто</button>
+        </div>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-hover">
+          <thead>
+            <tr>
+              <th>VIN-код</th>
+              <th>Автомобіль</th>
+              <th>Характеристики</th>
+              <th>Рік / Колір</th>
+              <th>Ціна (USD)</th>
+              <th>Статус</th>
+              <th class="text-end">Дії</th>
+            </tr>
+          </thead>
+          <tbody id="vehicles-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 2. Договори продажу -->
+    <section class="section-view" id="tab-sales">
+      <div class="section-header">
+        <h6 class="section-title">Реєстр оформлених продажів</h6>
+        <button class="btn-sq btn-sq-primary" data-bs-toggle="modal" data-bs-target="#modalAddSale">Оформити продаж</button>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-hover">
+          <thead>
+            <tr>
+              <th>Договір</th>
+              <th>Дата</th>
+              <th>Автомобіль / VIN</th>
+              <th>Клієнт</th>
+              <th>Менеджер</th>
+              <th>Оплата</th>
+              <th>Сума (USD)</th>
+            </tr>
+          </thead>
+          <tbody id="sales-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 3. Тест-драйви -->
+    <section class="section-view" id="tab-testdrives">
+      <div class="section-header">
+        <h6 class="section-title">Журнал записів на тест-драйв</h6>
+        <button class="btn-sq btn-sq-primary" data-bs-toggle="modal" data-bs-target="#modalAddTestDrive">Записати на тест-драйв</button>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-hover">
+          <thead>
+            <tr>
+              <th>Дата та час</th>
+              <th>Автомобіль</th>
+              <th>Клієнт</th>
+              <th>Менеджер</th>
+              <th>Примітка</th>
+              <th>Статус</th>
+              <th class="text-end">Дії</th>
+            </tr>
+          </thead>
+          <tbody id="testdrives-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 4. Клієнти -->
+    <section class="section-view" id="tab-clients">
+      <div class="section-header">
+        <h6 class="section-title">База клієнтів автосалону</h6>
+        <button class="btn-sq btn-sq-primary" data-bs-toggle="modal" data-bs-target="#modalAddClient">Зареєструвати клієнта</button>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-hover">
+          <thead>
+            <tr>
+              <th>ПІБ клієнта</th>
+              <th>ІПН / Документ</th>
+              <th>Телефон</th>
+              <th>Email</th>
+              <th>Адреса</th>
+              <th>Покупок</th>
+            </tr>
+          </thead>
+          <tbody id="clients-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 5. Звіти -->
+    <section class="section-view" id="tab-reports">
+      <div class="d-flex flex-wrap gap-2 mb-4">
+        <button type="button" class="btn-sq active-state" id="btn-rep-brands" onclick="loadReport('brands')">Продажі та залишки за марками</button>
+        <button type="button" class="btn-sq" id="btn-rep-managers" onclick="loadReport('managers')">Ефективність менеджерів та комісія</button>
+        <button type="button" class="btn-sq" id="btn-rep-payments" onclick="loadReport('payments')">Структура оплат за договорами</button>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-bordered" id="report-table">
+          <thead id="report-thead"></thead>
+          <tbody id="report-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Права висувна панель: Швидкі операції -->
+  <aside class="side-panel collapsed" id="right-panel">
+    <div class="side-panel-header">
+      <h6 class="side-panel-title">Швидкі операції</h6>
+      <button class="btn-sq btn-sq-sm" onclick="togglePanel('right')">Сховати</button>
+    </div>
+    <div class="side-panel-body">
+      <div class="quick-actions-stack">
+        <button class="btn-sq btn-sq-primary w-100" data-bs-toggle="modal" data-bs-target="#modalAddVehicle">Додати автомобіль</button>
+        <button class="btn-sq w-100" data-bs-toggle="modal" data-bs-target="#modalAddSale">Оформити договір продажу</button>
+        <button class="btn-sq w-100" data-bs-toggle="modal" data-bs-target="#modalAddTestDrive">Створити запис тест-драйву</button>
+        <button class="btn-sq w-100" data-bs-toggle="modal" data-bs-target="#modalAddClient">Зареєструвати клієнта</button>
+        <button class="btn-sq w-100" onclick="loadAll()">Оновити дані таблиць</button>
+      </div>
+    </div>
+  </aside>
+
+</div>
+
+<!-- Модальне вікно: Додати авто -->
+<div class="modal fade" id="modalAddVehicle" tabindex="-1">
+  <div class="modal-dialog">
+    <form class="modal-content" id="formAddVehicle">
+      <div class="modal-header">
+        <h5 class="modal-title">Новий автомобіль на склад</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body row g-3">
+        <div class="col-12">
+          <label class="form-label">Модель автомобіля *</label>
+          <select class="form-select" id="v-model" required></select>
+        </div>
+        <div class="col-md-7">
+          <label class="form-label">VIN-код (17 символів) *</label>
+          <input type="text" class="form-control" id="v-vin" maxlength="17" required placeholder="JTMRW3FV00D100099">
+        </div>
+        <div class="col-md-5">
+          <label class="form-label">Рік випуску *</label>
+          <input type="number" class="form-control" id="v-year" value="2026" min="2000" max="2027" required>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Колір *</label>
+          <input type="text" class="form-control" id="v-color" required placeholder="Білий перламутр">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Пробіг (км)</label>
+          <input type="number" class="form-control" id="v-mileage" value="0" min="0">
+        </div>
+        <div class="col-12">
+          <label class="form-label">Ціна (USD) *</label>
+          <input type="number" step="0.01" class="form-control" id="v-price" required placeholder="45000">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-sq" data-bs-dismiss="modal">Скасувати</button>
+        <button type="submit" class="btn-sq btn-sq-primary">Зберегти</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Модальне вікно: Оформити продаж -->
+<div class="modal fade" id="modalAddSale" tabindex="-1">
+  <div class="modal-dialog">
+    <form class="modal-content" id="formAddSale">
+      <div class="modal-header">
+        <h5 class="modal-title">Оформлення договору купівлі-продажу</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body row g-3">
+        <div class="col-12">
+          <label class="form-label">Номер договору *</label>
+          <input type="text" class="form-control" id="s-contract" required placeholder="AS-2026-0004">
+        </div>
+        <div class="col-12">
+          <label class="form-label">Автомобіль *</label>
+          <select class="form-select" id="s-vehicle" required></select>
+        </div>
+        <div class="col-12">
+          <label class="form-label">Клієнт *</label>
+          <select class="form-select" id="s-client" required></select>
+        </div>
+        <div class="col-12">
+          <label class="form-label">Менеджер *</label>
+          <select class="form-select" id="s-employee" required></select>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Фінальна ціна (USD) *</label>
+          <input type="number" step="0.01" class="form-control" id="s-price" required>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Спосіб оплати *</label>
+          <select class="form-select" id="s-payment" required>
+            <option value="Безготівковий">Безготівковий</option>
+            <option value="Готівка">Готівка</option>
+            <option value="Кредит">Кредит</option>
+            <option value="Лізинг">Лізинг</option>
+          </select>
+        </div>
+        <div class="col-12">
+          <label class="form-label">Гарантія (місяців)</label>
+          <input type="number" class="form-control" id="s-warranty" value="36" min="0">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-sq" data-bs-dismiss="modal">Скасувати</button>
+        <button type="submit" class="btn-sq btn-sq-primary">Оформити продаж</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Модальне вікно: Запис на тест-драйв -->
+<div class="modal fade" id="modalAddTestDrive" tabindex="-1">
+  <div class="modal-dialog">
+    <form class="modal-content" id="formAddTestDrive">
+      <div class="modal-header">
+        <h5 class="modal-title">Запис на тест-драйв</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body row g-3">
+        <div class="col-12">
+          <label class="form-label">Автомобіль *</label>
+          <select class="form-select" id="td-vehicle" required></select>
+        </div>
+        <div class="col-12">
+          <label class="form-label">Клієнт *</label>
+          <select class="form-select" id="td-client" required></select>
+        </div>
+        <div class="col-12">
+          <label class="form-label">Менеджер *</label>
+          <select class="form-select" id="td-employee" required></select>
+        </div>
+        <div class="col-12">
+          <label class="form-label">Дата та час *</label>
+          <input type="datetime-local" class="form-control" id="td-date" required>
+        </div>
+        <div class="col-12">
+          <label class="form-label">Примітка</label>
+          <input type="text" class="form-control" id="td-notes" placeholder="Побажання клієнта">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-sq" data-bs-dismiss="modal">Скасувати</button>
+        <button type="submit" class="btn-sq btn-sq-primary">Записати</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Модальне вікно: Додати клієнта -->
+<div class="modal fade" id="modalAddClient" tabindex="-1">
+  <div class="modal-dialog">
+    <form class="modal-content" id="formAddClient">
+      <div class="modal-header">
+        <h5 class="modal-title">Реєстрація нового клієнта</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body row g-3">
+        <div class="col-12">
+          <label class="form-label">ПІБ *</label>
+          <input type="text" class="form-control" id="c-name" required>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">ІПН / Номер документа *</label>
+          <input type="text" class="form-control" id="c-tax" required>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Телефон *</label>
+          <input type="text" class="form-control" id="c-phone" required placeholder="+380...">
+        </div>
+        <div class="col-12">
+          <label class="form-label">Email</label>
+          <input type="email" class="form-control" id="c-email">
+        </div>
+        <div class="col-12">
+          <label class="form-label">Адреса проживання *</label>
+          <input type="text" class="form-control" id="c-address" required>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-sq" data-bs-dismiss="modal">Скасувати</button>
+        <button type="submit" class="btn-sq btn-sq-primary">Зареєструвати</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

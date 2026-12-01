@@ -1,0 +1,29 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: autosalon_postgres
+    restart: always
+    environment:
+      POSTGRES_USER: salon_user
+      POSTGRES_PASSWORD: salon_password
+      POSTGRES_DB: autosalon_db
+    ports:
+      - "5434:5432"
+    volumes:
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql
+      - autosalon_pgdata:/var/lib/postgresql/data
+
+  app:
+    build: .
+    container_name: autosalon_app
+    restart: always
+    ports:
+      - "3000:3000"
+    environment:
+      PORT: 3000
+      DATABASE_URL: postgres://salon_user:salon_password@db:5432/autosalon_db
+    depends_on:
+      - db
+
+volumes:
+  autosalon_pgdata:
